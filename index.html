@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semantic Transaction Matching Platform</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --navy: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; padding: 18px 32px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { margin: 4px 0 0; font-size: 0.84rem; color: #94a3b8; }
+    .hdr-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .source-pill {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #e2e8f0; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+
+    .container { max-width: 1260px; margin: 22px auto; padding: 0 22px 48px; }
+
+    /* Top KPI Row */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .kpi .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .kpi .val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+    .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* 3 Main Navigation Tabs */
+    .tabs {
+      display: flex; gap: 8px; background: var(--card); padding: 6px;
+      border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1; min-width: 200px; background: transparent; border: none; border-radius: 8px;
+      padding: 11px 16px; font-size: 0.92rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f8fafc; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1; border-radius: 10px; padding: 18px; background: #f8fafc;
+      transition: border-color 0.15s;
+    }
+    .upload-box:hover { border-color: var(--primary); }
+    .upload-box label { font-size: 0.85rem; font-weight: 700; color: var(--text); display: block; margin-bottom: 6px; }
+    .upload-box small { color: var(--muted); display: block; margin-top: 6px; font-size: 0.78rem; }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff;
+    }
+    input[type="file"] { font-size: 0.85rem; width: 100%; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    button.btn, a.btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 16px; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    button.btn:hover, a.btn:hover { background: var(--primary-hover); }
+    button.btn-outline, a.btn-outline {
+      background: #fff; color: var(--text); border: 1px solid #cbd5e1;
+    }
+    button.btn-outline:hover, a.btn-outline:hover { background: #f8fafc; }
+    button.btn-green { background: var(--green); }
+    button.btn-green:hover { background: #166534; }
+    button.btn-red { background: var(--red); }
+    button.btn-red:hover { background: #991b1b; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+
+    .hit-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafbfc; }
+    .mono { font-family: Consolas, monospace; font-size: 0.82rem; color: #334155; word-break: break-word; }
+    .shap-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .shap-pill { font-size: 0.77rem; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-lbl { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    tr.highlight-row { background: #eff6ff; }
+
+    .bar-bg { background: #e2e8f0; height: 11px; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; }
+    .cm-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; max-width: 380px; margin: 12px auto 0; text-align: center; align-items: center; }
+    .cm-cell { padding: 18px 12px; border-radius: 8px; font-weight: 800; font-size: 1.15rem; }
+    .cm-hdr { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .status-banner { padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Semantic Transaction Matching Platform</h1>
+      <p>Corporate Actions (System A) &harr; Deal Management (System B) | Real-Time NLP + ML + TreeSHAP</p>
+    </div>
+    <div class="hdr-right">
+      <span class="source-pill" id="activeSourcePill">Loading...</span>
+      <a class="btn btn-outline" href="/api/export-matches" style="padding:7px 12px; font-size:0.8rem;">Export Reconciled CSV</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Records (Sys A / Sys B)</div>
+        <div class="val" id="kpiRecords">-</div>
+        <div class="sub">Active dataset loaded</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Auto-Matched (&ge;90%)</div>
+        <div class="val" style="color:var(--green)" id="kpiAuto">-</div>
+        <div class="sub">High-confidence links</div>
+      </div>
+      <div class="kpi">
+        <div class="label">HITL Review (55–89%)</div>
+        <div class="val" style="color:var(--amber)" id="kpiHitl">-</div>
+        <div class="sub">Borderline verification queue</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Unmatched (&lt;55%)</div>
+        <div class="val" style="color:var(--red)" id="kpiUnmatched">-</div>
+        <div class="sub">Exceptions / non-matches</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Analyst Verified</div>
+        <div class="val" style="color:var(--primary)" id="kpiReviewed">0</div>
+        <div class="sub" id="kpiReviewedSub">0 approved • 0 rejected</div>
+      </div>
+    </div>
+
+    <!-- ONLY 3 FOCUSED SECTIONS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('upload', this)">1. Upload &amp; Real-Time Matching</button>
+      <button class="tab-btn" onclick="switchTab('workbench', this)">2. Search &amp; Review Workbench</button>
+      <button class="tab-btn" onclick="switchTab('analytics', this)">3. Results &amp; Model Analytics</button>
+    </div>
+
+    <!-- TAB 1: UPLOAD & REAL-TIME MATCHING -->
+    <div id="tab-upload" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Real-Time Batch CSV Matching (Any User / Any Dataset)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-outline" href="/api/sample-csv/system_a" style="padding:7px 12px; font-size:0.8rem;">Download Sample System A CSV</a>
+            <a class="btn btn-outline" href="/api/sample-csv/system_b" style="padding:7px 12px; font-size:0.8rem;">Download Sample System B CSV</a>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="upload-box">
+            <label for="fileA">System A CSV (Corporate Actions / Feed)</label>
+            <input type="file" id="fileA" accept=".csv" />
+            <small>Supports columns like <code>issuer_name / company</code>, <code>raw_message / description</code>, <code>pay_date / date</code>, <code>amount</code>, <code>currency</code>.</small>
+          </div>
+          <div class="upload-box">
+            <label for="fileB">System B CSV (Deal / Escrow Notes)</label>
+            <input type="file" id="fileB" accept=".csv" />
+            <small>Supports columns like <code>counterparty_name / company</code>, <code>ops_description / description</code>, <code>settlement_date / date</code>, <code>terms / amount</code>.</small>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="uploadAndMatch()" id="uploadBtn">Run Real-Time Semantic Matching</button>
+          <button class="btn btn-outline" onclick="resetDemo()">Reset to Built-In Benchmark</button>
+        </div>
+        <div id="uploadStatus" class="status-banner"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Quick Single-Pair Real-Time Tester</h2>
+          <span class="badge badge-blue">Live Inference + TreeSHAP</span>
+        </div>
+        <div class="two-col">
+          <div>
+            <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">System A Record (Market Feed)</strong>
+            <div class="form-grid">
+              <div><span class="field-lbl">Issuer Name</span><input type="text" id="tIssuerA" value="APPLE INC." /></div>
+              <div><span class="field-lbl">Event Type</span>
+                <select id="tEventA">
+                  <option value="CASH_DIVIDEND">CASH_DIVIDEND (DVCA)</option>
+                  <option value="STOCK_SPLIT">STOCK_SPLIT (SPLF)</option>
+                </select>
+              </div>
+              <div><span class="field-lbl">Pay Date</span><input type="date" id="tDateA" value="2025-02-14" /></div>
+              <div><span class="field-lbl">Amount / Ratio</span><input type="number" step="0.01" id="tAmountA" value="0.25" /></div>
+              <div><span class="field-lbl">Currency</span><input type="text" id="tCurrA" value="USD" /></div>
+              <div><span class="field-lbl">Feed Message</span><input type="text" id="tDescA" value="MT564 :22F::CAEV//DVCA | APPLE INC. | USD 0.2500" /></div>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">System B Record (Deal Ops Note)</strong>
+            <div class="form-grid">
+              <div><span class="field-lbl">Counterparty Name</span><input type="text" id="tPartyB" value="Apple Corp" /></div>
+              <div><span class="field-lbl">Settlement Date</span><input type="date" id="tDateB" value="2025-02-16" /></div>
+              <div><span class="field-lbl">Quoted Amount / Terms</span><input type="text" id="tTermsB" value="25 cents/sh" /></div>
+              <div><span class="field-lbl">Currency (optional)</span><input type="text" id="tCurrB" value="" placeholder="Auto-detected if blank" /></div>
+              <div style="grid-column:span 2"><span class="field-lbl">Deal Description</span><input type="text" id="tDescB" value="Apple Corp - Quarterly Div Escrow Credit (25 cents/sh) due 16 Feb 2025" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="runCustomMatch()">Compute Match Confidence &amp; Explanation</button>
+        </div>
+        <div id="customResult" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SEARCH & REVIEW WORKBENCH -->
+    <div id="tab-workbench" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cross-System Semantic Search</h2>
+          <span class="badge badge-blue">Bi-Encoder Cosine Retrieval</span>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <input type="text" id="searchInput" value="Apple cash dividend 2024" placeholder="Search in plain English (e.g., 'Apple dividend', 'TCS India', 'NVIDIA split')..." />
+          <button class="btn" onclick="runSearch()">Search Both Systems</button>
+        </div>
+        <div class="two-col">
+          <div>
+            <strong style="display:block; margin-bottom:8px;">System A: Corporate Actions Hits</strong>
+            <div id="searchResultsA"></div>
+          </div>
+          <div>
+            <strong style="display:block; margin-bottom:8px;">System B: Deal Management Hits</strong>
+            <div id="searchResultsB"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Reconciliation Review Queue (Side-by-Side Diff + TreeSHAP)</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="bucketSelect" onchange="loadQueue()" style="width:230px;">
+              <option value="HITL_REVIEW">HITL Review Queue (55%–89%)</option>
+              <option value="AUTO_MATCH">Auto-Matched (&ge;90%)</option>
+              <option value="UNMATCHED">Unmatched (&lt;55%)</option>
+              <option value="ALL">All Pairs</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadQueue()">Refresh</button>
+          </div>
+        </div>
+        <div id="queueList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: RESULTS & MODEL ANALYTICS -->
+    <div id="tab-analytics" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Model Accuracy &amp; F1 Visual Comparison</h2>
+            <span class="badge badge-blue">Test Set (&ge;2024)</span>
+          </div>
+          <div id="visualModelBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Global TreeSHAP Importance &amp; Confusion Matrix</h2>
+            <span class="badge badge-green">LightGBM Hybrid</span>
+          </div>
+          <div id="shapGlobalList"></div>
+          <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+            <strong style="font-size:0.88rem;">Test Confusion Matrix (LightGBM)</strong>
+            <div class="cm-grid" id="cmGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Complete Evaluation Table (3 Baselines + 7 Supervised ML Models)</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th>Brier Score</th>
+              </tr>
+            </thead>
+            <tbody id="metricsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function loadOverview() {
+      const res = await fetch('/api/overview');
+      const d = await res.json();
+      document.getElementById('activeSourcePill').textContent = d.active_source;
+      document.getElementById('kpiRecords').textContent = `${d.sys_a_count.toLocaleString()} / ${d.sys_b_count.toLocaleString()}`;
+      document.getElementById('kpiAuto').textContent = (d.routing_counts.AUTO_MATCH || 0).toLocaleString();
+      document.getElementById('kpiHitl').textContent = (d.routing_counts.HITL_REVIEW || 0).toLocaleString();
+      document.getElementById('kpiUnmatched').textContent = (d.routing_counts.UNMATCHED || 0).toLocaleString();
+      document.getElementById('kpiReviewed').textContent = (d.approved_count + d.rejected_count);
+      document.getElementById('kpiReviewedSub').textContent = `${d.approved_count} approved • ${d.rejected_count} rejected`;
+
+      // Table
+      document.getElementById('metricsBody').innerHTML = d.model_metrics.map(m => {
+        const isML = m.model.includes('(ML)');
+        return `
+          <tr class="${m.model.includes('LightGBM') || m.model.includes('CatBoost') ? 'highlight-row' : ''}">
+            <td><strong>${m.model}</strong></td>
+            <td><strong>${(m.accuracy * 100).toFixed(2)}%</strong></td>
+            <td>${(m.precision * 100).toFixed(2)}%</td>
+            <td>${(m.recall * 100).toFixed(2)}%</td>
+            <td><strong>${(m.f1 * 100).toFixed(2)}%</strong></td>
+            <td>${m.auc.toFixed(4)}</td>
+            <td>${m.brier.toFixed(4)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Visual bar chart for Accuracy & F1
+      document.getElementById('visualModelBars').innerHTML = d.model_metrics.map(m => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:3px;">
+            <span><strong>${m.model}</strong></span>
+            <span>Acc: <strong>${(m.accuracy*100).toFixed(1)}%</strong> | F1: <strong>${(m.f1*100).toFixed(1)}%</strong></span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="bar-bg"><div class="bar-fill" style="width:${(m.accuracy*100).toFixed(1)}%; background:#2563eb;"></div></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${(m.f1*100).toFixed(1)}%; background:#16a34a;"></div></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Global SHAP
+      const maxImp = Math.max(...d.shap_importance.map(x => x.importance), 0.01);
+      document.getElementById('shapGlobalList').innerHTML = d.shap_importance.slice(0, 6).map(s => `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:2px;">
+            <span><strong>${s.feature}</strong></span>
+            <span>${s.importance.toFixed(4)}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${(s.importance / maxImp * 100).toFixed(1)}%; background:var(--teal);"></div></div>
+        </div>
+      `).join('');
+
+      // Confusion Matrix
+      const c = d.confusion;
+      document.getElementById('cmGrid').innerHTML = `
+        <div></div><div class="cm-hdr">Pred Non-Match</div><div class="cm-hdr">Pred Match</div>
+        <div class="cm-hdr">Actual Non-Match</div>
+        <div class="cm-cell" style="background:#dbeafe; color:#1e3a8a;">${c.tn} (TN)</div>
+        <div class="cm-cell" style="background:#fee2e2; color:#991b1b;">${c.fp} (FP)</div>
+        <div class="cm-hdr">Actual Match</div>
+        <div class="cm-cell" style="background:#fef3c7; color:#92400e;">${c.fn} (FN)</div>
+        <div class="cm-cell" style="background:#dcfce7; color:#166534;">${c.tp} (TP)</div>
+      `;
+    }
+
+    async function uploadAndMatch() {
+      const fA = document.getElementById('fileA').files[0];
+      const fB = document.getElementById('fileB').files[0];
+      const banner = document.getElementById('uploadStatus');
+      if (!fA || !fB) {
+        banner.style.display = 'block';
+        banner.style.background = 'var(--amber-soft)';
+        banner.style.color = 'var(--amber)';
+        banner.textContent = 'Please select both a System A CSV and a System B CSV file (or use the Sample CSV buttons above).';
+        return;
+      }
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Matching in Real Time...';
+      try {
+        const fd = new FormData();
+        fd.append('file_a', fA);
+        fd.append('file_b', fB);
+        const res = await fetch('/api/upload-match', { method: 'POST', body: fd });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.detail || 'Upload failed');
+
+        banner.style.display = 'block';
+        banner.style.background = 'var(--green-soft)';
+        banner.style.color = 'var(--green)';
+        banner.textContent = `Success! Matched ${out.matched_pairs} records — Auto-Match: ${out.routing_counts.AUTO_MATCH || 0}, HITL Review: ${out.routing_counts.HITL_REVIEW || 0}, Unmatched: ${out.routing_counts.UNMATCHED || 0}. Switch to "Search & Review Workbench" to inspect!`;
+        await loadOverview();
+        await runSearch();
+        await loadQueue();
+      } catch (err) {
+        banner.style.display = 'block';
+        banner.style.background = 'var(--red-soft)';
+        banner.style.color = 'var(--red)';
+        banner.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Real-Time Semantic Matching';
+      }
+    }
+
+    async function resetDemo() {
+      await fetch('/api/reset-demo', { method: 'POST' });
+      const banner = document.getElementById('uploadStatus');
+      banner.style.display = 'block';
+      banner.style.background = 'var(--primary-soft)';
+      banner.style.color = 'var(--primary)';
+      banner.textContent = 'Reset back to Built-In Historical Benchmark dataset.';
+      await loadOverview();
+      await runSearch();
+      await loadQueue();
+    }
+
+    async function runSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&top_k=5`);
+      const data = await res.json();
+      document.getElementById('searchResultsA').innerHTML = data.system_a.map(item => `
+        <div class="hit-item">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${item.id} • ${item.issuer}</strong>
+            <span class="badge badge-blue">Sim: ${item.score}</span>
+          </div>
+          <div class="mono" style="margin-top:6px;">${item.raw_message}</div>
+        </div>
+      `).join('');
+      document.getElementById('searchResultsB').innerHTML = data.system_b.map(item => `
+        <div class="hit-item">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${item.id} • ${item.counterparty}</strong>
+            <span class="badge badge-blue">Sim: ${item.score}</span>
+          </div>
+          <div class="mono" style="margin-top:6px;">${item.ops_description}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadQueue() {
+      const bucket = document.getElementById('bucketSelect').value;
+      const res = await fetch(`/api/queue?bucket=${encodeURIComponent(bucket)}&limit=20`);
+      const data = await res.json();
+      if (data.items.length === 0) {
+        document.getElementById('queueList').innerHTML = '<p style="color:var(--muted);">No pairs in this bucket for the active dataset.</p>';
+        return;
+      }
+      document.getElementById('queueList').innerHTML = data.items.map(it => {
+        const badgeCls = it.prob >= 0.90 ? 'badge-green' : (it.prob >= 0.55 ? 'badge-amber' : 'badge-red');
+        const decCls = it.decision === 'APPROVED' ? 'badge-green' : (it.decision === 'REJECTED' ? 'badge-red' : 'badge-blue');
+        return `
+          <div class="hit-item" style="background:#fff; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <strong>${it.sys_a.id} &harr; ${it.sys_b.id}</strong>
+                <span class="badge ${badgeCls}" style="margin-left:8px;">Confidence: ${(it.prob * 100).toFixed(1)}%</span>
+                <span class="badge ${decCls}" style="margin-left:6px;">${it.decision}</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-green" style="padding:7px 13px; font-size:0.82rem;" onclick="resolvePair('${it.pair_key}', 'APPROVED')">Approve</button>
+                <button class="btn btn-red" style="padding:7px 13px; font-size:0.82rem;" onclick="resolvePair('${it.pair_key}', 'REJECTED')">Reject</button>
+              </div>
+            </div>
+            <div class="two-col">
+              <div class="hit-item" style="margin-bottom:0;">
+                <strong>System A (Corporate Actions)</strong><br/>
+                <span class="mono">${it.sys_a.raw}</span>
+              </div>
+              <div class="hit-item" style="margin-bottom:0;">
+                <strong>System B (Deal Management)</strong><br/>
+                <span class="mono">${it.sys_b.raw}</span>
+              </div>
+            </div>
+            <div class="shap-row">
+              <strong style="font-size:0.78rem; color:var(--muted);">TreeSHAP Drivers:</strong>
+              ${it.shap.map(s => `<span class="shap-pill">${s.feature}: <strong>${s.shap >= 0 ? '+' : ''}${s.shap}</strong></span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function resolvePair(pairKey, decision) {
+      await fetch('/api/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pair_key: pairKey, decision })
+      });
+      await loadOverview();
+      await loadQueue();
+    }
+
+    async function runCustomMatch() {
+      const payload = {
+        issuer_a: document.getElementById('tIssuerA').value,
+        event_a: document.getElementById('tEventA').value,
+        date_a: document.getElementById('tDateA').value,
+        amount_a: parseFloat(document.getElementById('tAmountA').value || 0),
+        currency_a: document.getElementById('tCurrA').value,
+        desc_a: document.getElementById('tDescA').value,
+        counterparty_b: document.getElementById('tPartyB').value,
+        date_b: document.getElementById('tDateB').value,
+        terms_b: document.getElementById('tTermsB').value,
+        currency_b: document.getElementById('tCurrB').value,
+        desc_b: document.getElementById('tDescB').value,
+      };
+      const res = await fetch('/api/match-custom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      const cls = out.bucket === 'AUTO_MATCH' ? 'badge-green' : (out.bucket === 'HITL_REVIEW' ? 'badge-amber' : 'badge-red');
+      document.getElementById('customResult').innerHTML = `
+        <div class="hit-item" style="background:#f8fafc;">
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:1.05rem;">Match Probability: ${(out.probability * 100).toFixed(1)}%</strong>
+            <span class="badge ${cls}">${out.bucket}</span>
+          </div>
+          <div class="shap-row">
+            <strong style="font-size:0.78rem; color:var(--muted);">Computed Clues:</strong>
+            <span class="shap-pill">Cosine Sim: <strong>${out.features.semantic_cosine_sim}</strong></span>
+            <span class="shap-pill">Entity Fuzzy: <strong>${out.features.entity_fuzzy_score}</strong></span>
+            <span class="shap-pill">Date Diff: <strong>${out.features.date_diff_days}d</strong></span>
+            <span class="shap-pill">Amount Rel Diff: <strong>${out.features.amount_rel_diff}</strong></span>
+          </div>
+          <div class="shap-row">
+            <strong style="font-size:0.78rem; color:var(--muted);">TreeSHAP Drivers:</strong>
+            ${out.shap.map(s => `<span class="shap-pill">${s.feature}: <strong>${s.shap >= 0 ? '+' : ''}${s.shap}</strong></span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    (async function init() {
+      await loadOverview();
+      await runSearch();
+      await loadQueue();
+    })();
+  </script>
+</body>
+</html>
